@@ -244,10 +244,13 @@ void happy(){
   matrix.clear();
   delay(200);
   }
+
+   matrix.clear();
+  matrix.show();
 }
 
 
-void sad_eyes{
+void sad_eyes(){
   int j = 16;
    for(int i = 0; i < 2; i++){
     matrix.setPixelColor(j,matrix.Color(200,200,200));
@@ -311,6 +314,9 @@ void cry(){
   matrix.clear();
   delay(200);
   }
+
+   matrix.clear();
+  matrix.show();
 }
 
 
@@ -319,6 +325,10 @@ void setup() {
   matrix.setBrightness(20);
   matrix.clear();
    Serial.begin(115200);
+   pinMode(36,INPUT);
+   pinMode(35,INPUT);
+   pinMode(3,INPUT);
+
 
 
   WiFi.softAP("leds", "12345678");
@@ -334,6 +344,26 @@ void setup() {
 
 
 void loop() {
+ 
+  bool sensor1 = digitalRead(3);
+  bool sensor2 = digitalRead(35);
+  bool sensor3 = digitalRead(36);
+
+  Serial.print("S1: ");
+  Serial.print(sensor1);
+
+  Serial.print(" | S2: ");
+  Serial.print(sensor2);
+
+  Serial.print(" | S3: ");
+  Serial.println(sensor3);
+
+  delay(200);
+
+ 
+
+
+
   if( !flag ){
   for(int i = 0 ; i< 64 ;i++){
 
@@ -345,7 +375,36 @@ void loop() {
   flag = true;
   }
 
+
+  int count = sensor1 + sensor2 + sensor3;
+
+  if (count >= 2) {
+    happy();
+  }
+  else if (count == 1) {
+    delay(20);
+
+
+  sensor1 = digitalRead(3);
+  sensor2 = digitalRead(35);
+  sensor3 = digitalRead(36);
+
+  count = sensor1 + sensor2 + sensor3;
+
+  if (count >= 2) {
+    happy();
+  }
+  else if (count <= 1) {
+    cry();
+  }
+    
+  }
+
+
+
   server.handleClient();
 
-  
+
 }
+  
+
